@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"math"
 	"strings"
 	"time"
@@ -28,6 +29,7 @@ type Weather struct {
 	cache     *cache.Store
 	stats     *stats.Store
 	openMeteo *openmeteo.Client
+	logger    *slog.Logger
 	now       func() time.Time
 }
 
@@ -44,12 +46,16 @@ type WeatherResponse struct {
 	Data      map[string]any `json:"data"`
 }
 
-func NewWeather(cfg config.Config, cacheStore *cache.Store, statsStore *stats.Store, openMeteoClient *openmeteo.Client) *Weather {
+func NewWeather(cfg config.Config, cacheStore *cache.Store, statsStore *stats.Store, openMeteoClient *openmeteo.Client, logger *slog.Logger) *Weather {
+	if logger == nil {
+		logger = slog.Default()
+	}
 	return &Weather{
 		cfg:       cfg,
 		cache:     cacheStore,
 		stats:     statsStore,
 		openMeteo: openMeteoClient,
+		logger:    logger,
 		now:       time.Now,
 	}
 }
@@ -91,6 +97,9 @@ func (w *Weather) Get(ctx context.Context, kind string, lat, lon float64, metric
 
 	fetched, err := w.openMeteo.Fetch(ctx, kind, lat, lon, metrics, w.cfg.OpenMeteo.ForecastDays, pastDays, w.cfg.OpenMeteo.Timezone)
 	if err != nil {
+		w.logger.Error("open-meteo fetch failed",
+			"kind", kind, "lat", lat, "lon", lon, "metric", metric,
+			"forecast_days", w.cfg.OpenMeteo.ForecastDays, "past_days", pastDays, "error", err)
 		_ = w.stats.Record(ctx, stats.Event{Kind: kind, Lat: &lat, Lon: &lon, EventType: stats.EventOpenMeteoError, Metric: metric, StatusCode: 502})
 		return WeatherResponse{}, err
 	}
@@ -161,6 +170,9 @@ func (w *Weather) GetArchive(ctx context.Context, lat, lon float64, startDate, e
 
 	fetched, err := w.openMeteo.FetchArchive(ctx, lat, lon, metrics, startDate, endDate, w.cfg.OpenMeteo.Timezone)
 	if err != nil {
+		w.logger.Error("open-meteo archive fetch failed",
+			"kind", "archive", "lat", lat, "lon", lon, "metric", metric,
+			"start_date", startDate, "end_date", endDate, "error", err)
 		_ = w.stats.Record(ctx, stats.Event{Kind: "archive", Lat: &lat, Lon: &lon, EventType: stats.EventOpenMeteoError, Metric: metric, StatusCode: 502})
 		return WeatherResponse{}, err
 	}

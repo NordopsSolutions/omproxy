@@ -63,7 +63,7 @@ func main() {
 	cacheStore := cache.New(pool)
 	statsStore := stats.New(pool)
 	openMeteoClient := openmeteo.New(cfg.OpenMeteo.BaseURL, cfg.OpenMeteo.ArchiveBaseURL, cfg.OpenMeteo.RequestTimeout.Duration)
-	weatherService := service.NewWeather(cfg, cacheStore, statsStore, openMeteoClient)
+	weatherService := service.NewWeather(cfg, cacheStore, statsStore, openMeteoClient, logger)
 	api := httpapi.New(weatherService, statsStore, logger)
 
 	server := &http.Server{
