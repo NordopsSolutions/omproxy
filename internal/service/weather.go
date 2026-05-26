@@ -68,8 +68,8 @@ func (w *Weather) Get(ctx context.Context, kind string, lat, lon float64, metric
 		_ = w.stats.Record(ctx, stats.Event{Kind: kind, EventType: stats.EventBadRequest, Metric: metric, StatusCode: 400})
 		return WeatherResponse{}, err
 	}
-	if pastDays < 0 || pastDays > 92 {
-		return WeatherResponse{}, fmt.Errorf("%w: past_days must be between 0 and 92", ErrBadRequest)
+	if pastDays < 0 || pastDays > 1 {
+		return WeatherResponse{}, fmt.Errorf("%w: past_days must be between 0 and 1", ErrBadRequest)
 	}
 
 	metrics := w.metricsForKind(kind)
