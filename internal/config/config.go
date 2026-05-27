@@ -45,6 +45,11 @@ type OpenMeteoConfig struct {
 	Timezone       string   `toml:"timezone"`
 	ForecastDays   int      `toml:"forecast_days"`
 	RequestTimeout Duration `toml:"request_timeout"`
+	// Model fixează modelul Open-Meteo (ex. "icon_eu"). Gol = best_match
+	// (modelul implicit al API-ului public). Pe instanța self-hosted cu un
+	// singur model trebuie setat, altfel best_match caută modele globale
+	// nesincronizate local și requesturile atârnă.
+	Model string `toml:"model"`
 }
 
 type CacheConfig struct {

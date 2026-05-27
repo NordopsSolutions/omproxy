@@ -8,6 +8,10 @@ shutdown_timeout = "10s"
 base_url = "https://api.open-meteo.com/v1/forecast"
 timezone = "Europe/Bucharest"
 forecast_days = 7
+# model fixează modelul Open-Meteo (ex. "icon_eu"). Gol = best_match (implicit
+# pentru API-ul public). Setează-l doar când base_url e o instanță self-hosted
+# cu un singur model, altfel best_match caută modele globale nesincronizate.
+# model = "icon_eu"
 request_timeout = "20s"
 
 [cache]

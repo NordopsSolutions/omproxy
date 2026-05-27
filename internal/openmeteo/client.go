@@ -32,7 +32,7 @@ func New(baseURL, archiveURL string, timeout time.Duration) *Client {
 	}
 }
 
-func (c *Client) Fetch(ctx context.Context, kind string, lat, lon float64, metrics []string, forecastDays, pastDays int, timezone string) (Response, error) {
+func (c *Client) Fetch(ctx context.Context, kind string, lat, lon float64, metrics []string, forecastDays, pastDays int, timezone, model string) (Response, error) {
 	u, err := url.Parse(c.baseURL)
 	if err != nil {
 		return Response{}, err
@@ -46,6 +46,9 @@ func (c *Client) Fetch(ctx context.Context, kind string, lat, lon float64, metri
 		query.Set("past_days", strconv.Itoa(pastDays))
 	}
 	query.Set("timezone", timezone)
+	if model != "" {
+		query.Set("models", model)
+	}
 	u.RawQuery = query.Encode()
 
 	return c.doGet(ctx, u.String())

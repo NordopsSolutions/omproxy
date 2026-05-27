@@ -68,8 +68,8 @@ func (w *Weather) Get(ctx context.Context, kind string, lat, lon float64, metric
 		_ = w.stats.Record(ctx, stats.Event{Kind: kind, EventType: stats.EventBadRequest, Metric: metric, StatusCode: 400})
 		return WeatherResponse{}, err
 	}
-	if pastDays < 0 || pastDays > 1 {
-		return WeatherResponse{}, fmt.Errorf("%w: past_days must be between 0 and 1", ErrBadRequest)
+	if pastDays < 0 || pastDays > 92 {
+		return WeatherResponse{}, fmt.Errorf("%w: past_days must be between 0 and 92", ErrBadRequest)
 	}
 
 	metrics := w.metricsForKind(kind)
@@ -95,7 +95,7 @@ func (w *Weather) Get(ctx context.Context, kind string, lat, lon float64, metric
 
 	_ = w.stats.Record(ctx, stats.Event{Kind: kind, Lat: &lat, Lon: &lon, EventType: stats.EventCacheMiss, Metric: metric, StatusCode: 200})
 
-	fetched, err := w.openMeteo.Fetch(ctx, kind, lat, lon, metrics, w.cfg.OpenMeteo.ForecastDays, pastDays, w.cfg.OpenMeteo.Timezone)
+	fetched, err := w.openMeteo.Fetch(ctx, kind, lat, lon, metrics, w.cfg.OpenMeteo.ForecastDays, pastDays, w.cfg.OpenMeteo.Timezone, w.cfg.OpenMeteo.Model)
 	if err != nil {
 		w.logger.Error("open-meteo fetch failed",
 			"kind", kind, "lat", lat, "lon", lon, "metric", metric,
