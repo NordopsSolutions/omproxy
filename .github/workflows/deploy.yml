@@ -79,9 +79,16 @@ jobs:
     runs-on: ubuntu-latest
     needs:
       - container
+    permissions:
+      contents: read
+      packages: read
     env:
-      GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
-      GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+      # Token efemer, emis pentru job-ul asta si invalidat cand se termina — nu
+      # mai tinem un PAT permanent in secrete si nici pe server. Are drept de
+      # citire pe pachetele legate de acest repo, adica exact imaginea pe care
+      # job-ul `container` tocmai a publicat-o. Userul e doar o eticheta la login.
+      GHCR_USERNAME: ${{ github.actor }}
+      GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - name: Checkout
@@ -128,11 +135,24 @@ jobs:
               exit 1
             fi
 
-            if [ -n "${GHCR_USERNAME:-}" ] && [ -n "${GHCR_TOKEN:-}" ]; then
-              echo "${GHCR_TOKEN}" | docker login ghcr.io -u "${GHCR_USERNAME}" --password-stdin
-            else
-              echo "GHCR credentials are not set. Pull may fail for private images."
+            # Imaginea din GHCR e privata -> fara login, `pull` da "unauthorized".
+            # Oprim aici, cu mesaj clar, in loc sa lasam pull-ul sa esueze obscur.
+            if [ -z "${GHCR_TOKEN:-}" ]; then
+              echo "GHCR_TOKEN gol: job-ul nu a primit GITHUB_TOKEN."
+              echo "Verifica blocul 'permissions: packages: read' pe job-ul de deploy."
+              exit 1
             fi
+
+            if ! echo "${GHCR_TOKEN}" | docker login ghcr.io -u "${GHCR_USERNAME}" --password-stdin; then
+              echo "Login GHCR esuat. Daca pachetul nu mai e legat de acest repo,"
+              echo "GITHUB_TOKEN nu are drept de citire pe el: verifica in"
+              echo "Package settings > Manage Actions access."
+              exit 1
+            fi
+
+            # Tokenul expira la finalul job-ului; il stergem ca sa nu ramana un
+            # credential mort in /root/.docker/config.json pe server.
+            trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
 
             docker compose pull
 
