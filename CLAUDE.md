@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`omproxy` (module `nordops/omproxy`, binary `openmeteo-cache`) is an internal Go HTTP service that acts as a lazy-load, read-through cache in front of the Open-Meteo API, persisting responses in PostgreSQL. It exists so downstream consumers (e.g. `manback`'s rainman climatology) can hammer the same coordinates without re-fetching the expensive multi-year ERA5 archive on every request.
+`omproxy` (module `nordops/omproxy`, binary `openmeteo-cache`) is an internal Go HTTP service that acts as a lazy-load, read-through cache in front of the Open-Meteo API, persisting responses in PostgreSQL. It exists so downstream consumers (e.g. `backend`'s rainman climatology) can hammer the same coordinates without re-fetching the expensive multi-year ERA5 archive on every request.
 
 ## Commands
 

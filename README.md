@@ -59,7 +59,7 @@ TTL adaptiv în funcție de cât de recentă e `end_date`:
 | `end_date` mai veche de 7 zile (date ERA5 stabile) | **30 zile** |
 | `end_date` în ultimele 7 zile (zonă în care ERA5 încă mai revizuiește) | **6 ore** |
 
-Cheia de cache este `openmeteo:archive:lat:lon:start:DATE:end:DATE:timezone:TZ:metrics_hash:HASH`. Strategia folosită de manback pentru baseline-ul multianual (vezi `manback/app/services/rainman/climatology.py`) este să facă **două fetch-uri separate**:
+Cheia de cache este `openmeteo:archive:lat:lon:start:DATE:end:DATE:timezone:TZ:metrics_hash:HASH`. Strategia folosită de backend pentru baseline-ul multianual (vezi `backend/app/services/rainman/climatology.py`) este să facă **două fetch-uri separate**:
 
 1. Baseline `[an_curent-10-01-01 .. an_curent-1-12-31]` — fereastră fixă, prinde TTL-ul de 30 zile (refetch ~o dată pe lună per coordonate).
 2. Anul curent `[an_curent-01-01 .. azi-7d]` — fereastră mică, prinde TTL-ul de 6h (refetch de câteva ori pe zi per coordonate).
