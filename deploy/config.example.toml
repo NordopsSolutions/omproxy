@@ -54,6 +54,8 @@ daily = [
   "temperature_2m_min",
   "precipitation_sum",
   "precipitation_probability_max",
+  "snowfall_sum",
+  "cape_max",
   "wind_speed_10m_max",
   "wind_gusts_10m_max",
   "et0_fao_evapotranspiration",
